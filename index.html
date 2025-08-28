@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>مبادرة تحدي العقول الصغيرة في الرياضيات</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(to bottom, #d1f2eb, #f9f9f9);
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+    }
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .header img {
+      width: 100%;
+      max-height: 250px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      color: #2e86c1;
+      margin-bottom: 5px;
+    }
+    h2 {
+      color: #117864;
+      font-size: 1.2em;
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-weight: normal;
+    }
+    .question-box {
+      text-align: right;
+      margin-top: 20px;
+    }
+    .question {
+      margin-bottom: 10px;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+    .options {
+      margin-bottom: 20px;
+    }
+    .options label {
+      display: block;
+      margin: 5px 0;
+      background-color: #f0f8ff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn {
+      background-color: #28b463;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 1em;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .btn:hover {
+      background-color: #239b56;
+    }
+    .timer {
+      font-size: 1.1em;
+      color: #c0392b;
+      margin: 15px 0;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 1.3em;
+      color: #2c3e50;
+    }
+    .nav-link {
+      display: inline-block;
+      margin-top: 30px;
+      text-decoration: none;
+      background-color: #3498db;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+    }
+    /* تصميم حقل اسم الطالب */
+    #studentNameInput {
+      margin-bottom: 15px;
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 8px;
+      border: 2px solid #2e86c1;
+      width: 80%;
+      max-width: 350px;
+      text-align: center;
+    }
+    #welcomeMsg {
+      margin-bottom: 15px;
+      font-weight: bold;
+      color: #117864;
+      font-size: 1.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <img src="https://img.freepik.com/premium-vector/math-number-symbol-font_1639-25573.jpg?w=2000" alt="صورة رياضيات" />
+      <h1>مبادرة تحدي العقول الصغيرة في الرياضيات</h1>
+      <h2>مدرسة البيان للتعليم الأساسي</h2>
+    </div>
+
+    <!-- حقل إدخال اسم الطالب -->
+    <input type="text" id="studentNameInput" placeholder="أدخل اسم الطالب" />
+    <br />
+    <button class="btn" id="startBtn" onclick="startChallenge()">ابدأ التحدي</button>
+
+    <div id="welcomeMsg"></div>
+
+    <div id="challenge-content" style="display: none;">
+      <div class="timer" id="timer">الوقت: 0 ثانية</div>
+      <form id="quizForm"></form>
+      <button class="btn" onclick="submitAnswers()">إرسال الإجابات</button>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <a href="heroes.html" class="nav-link">أبطال التحدي لهذا الأسبوع</a>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "كم ناتج 6 × 7؟",
+        options: ["42", "36", "48", "52"],
+        correct: "42"
+      },
+      {
+        question: "إذا كان لديك 5 تفاحات وأكلت 2، كم تبقى؟",
+        options: ["3", "2", "4", "1"],
+        correct: "3"
+      },
+      {
+        question: "ما هو نصف العدد 16؟",
+        options: ["8", "6", "10", "12"],
+        correct: "8"
+      },
+      {
+        question: "كم زاوية في الشكل السداسي؟",
+        options: ["6", "5", "8", "4"],
+        correct: "6"
+      },
+      {
+        question: "إذا اشتريت 3 كتب، كل كتاب بـ 10 ريالات، كم المجموع؟",
+        options: ["30", "10", "20", "25"],
+        correct: "30"
+      }
+    ];
+
+    let startTime;
+    let timerInterval;
+    let studentName = "";
+
+    function startChallenge() {
+      const nameInput = document.getElementById('studentNameInput');
+      studentName = nameInput.value.trim();
+
+      if (studentName === "") {
+        alert("يرجى إدخال اسم الطالب للبدء في التحدي.");
+        nameInput.focus();
+        return;
+      }
+
+      // إخفاء حقل الإدخال والزر
+      nameInput.style.display = "none";
+      document.getElementById('startBtn').style.display = "none";
+
+      // إظهار رسالة ترحيب
+      const welcomeMsg = document.getElementById('welcomeMsg');
+      welcomeMsg.textContent = `مرحباً يا ${studentName}! حظاً موفقاً في التحدي 🎉`;
+
+      // إظهار التحدي وبدء العدّاد
+      document.getElementById("challenge-content").style.display = "block";
+      renderQuestions();
+      startTimer();
+    }
+
+    function renderQuestions() {
+      const quizForm = document.getElementById("quizForm");
+      quizForm.innerHTML = "";
+
+      questions.forEach((q, index) => {
+        const qDiv = document.createElement("div");
+        qDiv.classList.add("question-box");
+
+        const qTitle = document.createElement("div");
+        qTitle.classList.add("question");
+        qTitle.textContent = `السؤال ${index + 1}: ${q.question}`;
+
+        qDiv.appendChild(qTitle);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.classList.add("options");
+
+        q.options.forEach(opt => {
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = `q${index}`;
+          input.value = opt;
+          label.appendChild(input);
+          label.appendChild(document.createTextNode(" " + opt));
+          optionsDiv.appendChild(label);
+        });
+
+        qDiv.appendChild(optionsDiv);
+        quizForm.appendChild(qDiv);
+      });
+    }
+
+    function startTimer() {
+      startTime = Date.now();
+      timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        document.getElementById("timer").textContent = `الوقت: ${elapsed} ثانية`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      return Math.floor((Date.now() - startTime) / 1000);
+    }
+
+    function submitAnswers() {
+      const quizForm = document.getElementById("quizForm");
+      let score = 0;
+
+      questions.forEach((q, index) => {
+        const selected = quizForm.querySelector(`input[name="q${index}"]:checked`);
+        if (selected && selected.value === q.correct) {
+          score++;
+        }
+      });
+
+      const totalTime = stopTimer();
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = `
+        ✅ ${studentName}، عدد الإجابات الصحيحة: ${score} من ${questions.length}<br>
+        ⏱️ الوقت المستغرق: ${totalTime} ثانية
+      `;
+    }
+  </script>
+</body>
+</html>
